@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>آيات — حفظ ومراجعة القرآن الكريم</title>
+  <meta name="description" content="تطبيق لحفظ آيات القرآن الكريم ومراجعتها بنظام مراجعة متباعدة منظم.">
+  <meta name="theme-color" content="#f5f3ec">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f6b52'/%3E%3Cpath d='M9 10h14v2H9zm0 5h14v2H9zm0 5h9v2H9z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="التنقل الرئيسي">
+      <a class="brand" href="#/dashboard">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/>
+            <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>
+            <path d="M12 7v10"/>
+          </svg>
+        </span>
+        <span class="brand-text"><b>آيات</b><small>حفظ ومراجعة</small></span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a class="nav-item" href="#/dashboard" data-route="dashboard">
+          <span class="nav-icon" data-icon="home"></span><span class="nav-label">لوحة التحكم</span>
+        </a>
+        <a class="nav-item" href="#/review" data-route="review">
+          <span class="nav-icon" data-icon="repeat"></span><span class="nav-label">المراجعة</span>
+          <span class="nav-badge" id="navDue" hidden>0</span>
+        </a>
+        <a class="nav-item" href="#/library" data-route="library">
+          <span class="nav-icon" data-icon="book"></span><span class="nav-label">المكتبة</span>
+        </a>
+        <a class="nav-item" href="#/settings" data-route="settings">
+          <span class="nav-icon" data-icon="sliders"></span><span class="nav-label">الإعدادات</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button class="account-btn" id="accountBtn" type="button">
+          <span class="sync-dot" id="syncDot" data-state="off"></span>
+          <span class="account-text">
+            <b id="accountLabel">غير متصل</b>
+            <small id="accountSub">المزامنة اختيارية</small>
+          </span>
+        </button>
+        <button class="icon-btn" id="themeBtn" type="button" title="تبديل المظهر" aria-label="تبديل المظهر">
+          <span data-icon="moon"></span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="pageTitle">لوحة التحكم</h1>
+          <p class="topbar-sub" id="pageSub"></p>
+        </div>
+        <button class="btn btn-primary" id="addBtn" type="button">
+          <span data-icon="plus"></span><span class="btn-label">آية جديدة</span>
+        </button>
+      </header>
+      <div id="view" class="view" role="main"></div>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+
+  <script src="src/quran-data.js" defer></script>
+  <script src="src/srs.js" defer></script>
+  <script src="src/store.js" defer></script>
+  <script src="src/ui.js" defer></script>
+  <script src="src/quran-api.js" defer></script>
+  <script src="src/sync.js" defer></script>
+  <script src="src/views/verse-form.js" defer></script>
+  <script src="src/views/account.js" defer></script>
+  <script src="src/views/dashboard.js" defer></script>
+  <script src="src/views/library.js" defer></script>
+  <script src="src/views/review.js" defer></script>
+  <script src="src/views/settings.js" defer></script>
+  <script src="src/app.js" defer></script>
+</body>
+</html>

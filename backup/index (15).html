@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <link rel="shortcut icon" href="icons/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon1.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>آيات - تطبيق حفظ القرآن الكريم</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <style>
+        :root {
+            --primary-color: #0066cc;
+            --secondary-color: #5856d6;
+            --accent-color: #007aff;
+            --text-color: #1d1d1f;
+            --bg-color: #f2f2f7;
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --border-color: rgba(255, 255, 255, 0.6);
+            --success-color: #34c759;
+            --warning-color: #ff9500;
+            --danger-color: #ff3b30;
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.08);
+            --glass-backdrop: blur(20px) saturate(180%);
+            --input-font-size: 16px;
+            --border-radius: 20px;
+            --transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #0a84ff;
+            --secondary-color: #5e5ce6;
+            --accent-color: #64d2ff;
+            --text-color: #f5f5f7;
+            --bg-color: #000000;
+            --card-bg: rgba(30, 30, 30, 0.65);
+            --border-color: rgba(255, 255, 255, 0.12);
+            --success-color: #30d158;
+            --warning-color: #ffd60a;
+            --danger-color: #ff453a;
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            touch-action: manipulation;
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 122, 255, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(88, 86, 214, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            margin-bottom: 30px;
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i, .logo h1 {
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo i { font-size: 28px; }
+        .logo h1 { font-size: 26px; font-weight: 700; }
+
+        .auth-buttons {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            font-size: 20px;
+            color: var(--text-color);
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-card h3 {
+            font-size: 15px;
+            margin-bottom: 8px;
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        .stat-card p {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(120, 120, 128, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        #memorizedProgress { background: linear-gradient(90deg, var(--success-color), #34c759); }
+        #pendingProgress { background: linear-gradient(90deg, var(--warning-color), #ff9500); }
+        #completionProgress { background: linear-gradient(90deg, var(--accent-color), var(--secondary-color)); }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 20px;
+            padding-right: 48px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            color: var(--text-color);
+            font-size: var(--input-font-size);
+            box-shadow: var(--shadow);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.15);
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-color);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: var(--input-font-size);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .btn-primary { background: var(--accent-color); color: white; border-color: transparent; }
+        .btn-success { background: var(--success-color); color: white; border-color: transparent; }
+        .btn-warning { background: var(--warning-color); color: white; border-color: transparent; }
+        .btn-danger { background: var(--danger-color); color: white; border-color: transparent; }
+
+        .verse-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .verse-card {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            position: relative;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: var(--transition);
+        }
+
+        .verse-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .verse-card.memorized { border-right: 5px solid var(--success-color); }
+        .verse-card.pending { border-right: 5px solid var(--warning-color); }
+
+        .verse-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .verse-title { font-weight: 700; color: var(--secondary-color); font-size: 18px; }
+        .verse-surah { font-size: 14px; color: var(--text-color); opacity: 0.8; margin-top: 4px; }
+
+        .verse-text {
+            margin-bottom: 15px;
+            line-height: 1.9;
+            font-size: 17px;
+            color: var(--text-color);
+            text-align: justify;
+        }
+
+        /* تنسيق صورة الآية المحفوظة داخل البطاقة */
+        .verse-image-preview {
+            width: 100%;
+            max-height: 180px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .verse-image-preview:hover {
+            transform: scale(1.02);
+        }
+
+        .verse-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .verse-status {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-memorized { background-color: rgba(52, 199, 89, 0.15); color: var(--success-color); }
+        .status-pending { background-color: rgba(255, 149, 0, 0.15); color: var(--warning-color); }
+
+        .action-btns { display: flex; gap: 8px; }
+
+        .action-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            cursor: pointer;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: var(--glass-backdrop);
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: transparent;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            padding: 30px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border-color);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title { font-size: 22px; color: var(--secondary-color); font-weight: 700; }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-color);
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .close-btn:hover { background: rgba(255, 59, 48, 0.15); color: var(--danger-color); }
+
+        .form-group { margin-bottom: 18px; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--secondary-color);
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-color);
+            font-size: var(--input-font-size);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        [data-theme="dark"] .form-group input,
+        [data-theme="dark"] .form-group textarea,
+        [data-theme="dark"] .form-group select {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.15);
+        }
+
+        .form-group textarea { min-height: 100px; resize: vertical; }
+
+        /* ستايل زر رفع الصورة المخصص والزجاجي */
+        .file-upload-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .file-upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            background: rgba(0, 122, 255, 0.1);
+            border: 1px dashed var(--accent-color);
+            border-radius: 14px;
+            color: var(--accent-color);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .file-upload-btn:hover {
+            background: rgba(0, 122, 255, 0.2);
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .image-preview-container {
+            display: none;
+            position: relative;
+            width: 100%;
+            max-height: 150px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .image-preview-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-img-btn {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            grid-column: 1 / -1;
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px dashed var(--border-color);
+        }
+
+        .empty-state i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .empty-state p { font-size: 16px; opacity: 0.8; margin-bottom: 15px; }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 14px 20px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(120px);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { border-right: 5px solid var(--success-color); }
+        .toast.error { border-right: 5px solid var(--danger-color); }
+
+        @media (max-width: 768px) {
+            .verse-list { grid-template-columns: 1fr; }
+            header { flex-direction: column; gap: 15px; align-items: flex-start; }
+            .auth-buttons { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-book-quran"></i>
+                <h1>آيات</h1>
+            </div>
+            <div class="auth-buttons">
+                <button class="btn btn-primary" id="loginBtn">تسجيل الدخول</button>
+                <button class="btn btn-warning" id="syncBtn" style="display: none;">
+                    <i class="fas fa-sync-alt"></i> مزامنة
+                </button>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>إجمالي الآيات</h3>
+                <p id="totalVerses">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>الآيات المحفوظة</h3>
+                <p id="memorizedVerses">0</p>
+                <div class="progress-container">
+                    <div class="progress-bar" id="memorizedProgress"></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3>آيات قيد الحفظ</h3>
+                <p id="pendingVerses">0</p>
+                <div class="progress-container">
+                    <div class="progress-bar" id="pendingProgress"></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3>نسبة الإنجاز</h3>
+                <p id="completionRate">0%</p>
+                <div class="progress-container">
+                    <div class="progress-bar" id="completionProgress"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="ابحث عن آية أو سورة...">
+                <i class="fas fa-search"></i>
+            </div>
+            <button class="btn btn-primary" id="addVerseBtn">
+                <i class="fas fa-plus"></i> إضافة آية جديدة
+            </button>
+        </div>
+
+        <div class="verse-list" id="verseList"></div>
+
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <i class="fas fa-book-open"></i>
+            <p>لا توجد آيات لعرضها. ابدأ بإضافة آية جديدة.</p>
+            <button class="btn btn-primary" id="addVerseFromEmptyBtn">
+                <i class="fas fa-plus"></i> إضافة آية جديدة
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal لإضافة/تعديل آية -->
+    <div class="modal" id="verseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">إضافة آية جديدة</h3>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="verseForm">
+                <input type="hidden" id="verseId">
+                <div class="form-group">
+                    <label for="verseText">النص القرآني</label>
+                    <textarea id="verseText" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="verseName">اسم الآية أو الجزء</label>
+                    <input type="text" id="verseName" required>
+                </div>
+                <div class="form-group">
+                    <label for="surahName">اسم السورة</label>
+                    <input type="text" id="surahName" required>
+                </div>
+                <div class="form-group">
+                    <label for="verseNumbers">أرقام الآيات (من - إلى)</label>
+                    <input type="text" id="verseNumbers" placeholder="مثال: 1-5 أو 42">
+                </div>
+                
+                <!-- خيار إضافة صورة من الجهاز -->
+                <div class="form-group">
+                    <label>صورة مصورة للآية (اختياري)</label>
+                    <div class="file-upload-wrapper">
+                        <label for="verseImageInput" class="file-upload-btn">
+                            <i class="fas fa-camera"></i> اختر صورة من الجهاز
+                        </label>
+                        <input type="file" id="verseImageInput" accept="image/*">
+                        <div class="image-preview-container" id="imagePreviewContainer">
+                            <img id="imagePreview" src="" alt="معاينة الصورة">
+                            <button type="button" class="remove-img-btn" id="removeImgBtn">&times;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="verseStatus">حالة الحفظ</label>
+                    <select id="verseStatus" required>
+                        <option value="pending">قيد الحفظ</option>
+                        <option value="memorized">تم الحفظ</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" id="cancelBtn">إلغاء</button>
+                    <button type="submit" class="btn btn-success" id="saveBtn">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal تسجيل الدخول -->
+    <div class="modal auth-modal" id="authModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">تسجيل الدخول</h3>
+                <button class="close-btn" id="closeAuthModal">&times;</button>
+            </div>
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="email">البريد الإلكتروني</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">كلمة المرور</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" id="cancelAuthBtn">إلغاء</button>
+                    <button type="submit" class="btn btn-success" id="authSubmitBtn">تسجيل الدخول</button>
+                </div>
+                <div id="authMessage" style="margin-top: 15px; text-align: center;"></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const firebaseConfig = {
+                apiKey: "AIzaSyCoAixyqXO4nPapkhe0KUXGEJVgLZedHv4",
+                authDomain: "ayat-8d3d0.firebaseapp.com",
+                projectId: "ayat-8d3d0",
+                storageBucket: "ayat-8d3d0.appspot.com",
+                messagingSenderId: "201289603281",
+                appId: "1:201289603281:web:17f89c18272290a068cdf0",
+                measurementId: "G-0Y471DLJQK",
+                databaseURL: "https://ayat-8d3d0-default-rtdb.firebaseio.com"
+            };
+
+            const app = firebase.initializeApp(firebaseConfig);
+            const database = firebase.database();
+            const auth = firebase.auth();
+            
+            const verseList = document.getElementById('verseList');
+            const emptyState = document.getElementById('emptyState');
+            const addVerseBtn = document.getElementById('addVerseBtn');
+            const addVerseFromEmptyBtn = document.getElementById('addVerseFromEmptyBtn');
+            const verseModal = document.getElementById('verseModal');
+            const closeModal = document.getElementById('closeModal');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const verseForm = document.getElementById('verseForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const syncBtn = document.getElementById('syncBtn');
+            const authModal = document.getElementById('authModal');
+            const closeAuthModal = document.getElementById('closeAuthModal');
+            const cancelAuthBtn = document.getElementById('cancelAuthBtn');
+            const authForm = document.getElementById('authForm');
+            const authSubmitBtn = document.getElementById('authSubmitBtn');
+            const authMessage = document.getElementById('authMessage');
+            const toast = document.getElementById('toast');
+            
+            // عناصر رفع الصور الجديدة
+            const verseImageInput = document.getElementById('verseImageInput');
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            const imagePreview = document.getElementById('imagePreview');
+            const removeImgBtn = document.getElementById('removeImgBtn');
+            let currentBase64Image = '';
+
+            const searchInput = document.getElementById('searchInput');
+            
+            let verses = [];
+            let isEditMode = false;
+            let currentEditId = null;
+            let currentUser = null;
+            let syncInterval = null;
+
+            function showToast(message, type = 'success', duration = 3000) {
+                toast.textContent = message;
+                toast.className = `toast ${type} show`;
+                setTimeout(() => toast.classList.remove('show'), duration);
+            }
+            
+            // التعامل مع رفع وتحويل الصورة إلى Base64 لتخزينها محلياً وسحابياً
+            verseImageInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        currentBase64Image = event.target.result;
+                        imagePreview.src = currentBase64Image;
+                        imagePreviewContainer.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            removeImgBtn.addEventListener('click', function() {
+                currentBase64Image = '';
+                verseImageInput.value = '';
+                imagePreview.src = '';
+                imagePreviewContainer.style.display = 'none';
+            });
+
+            function loadVerses() {
+                const savedVerses = localStorage.getItem('quranVerses');
+                verses = savedVerses ? JSON.parse(savedVerses) : [];
+                updateStats();
+                renderVerses(verses);
+            }
+            
+            function saveVersesToLocal() {
+                localStorage.setItem('quranVerses', JSON.stringify(verses));
+                updateStats();
+            }
+            
+            function renderVerses(versesToRender) {
+                verseList.innerHTML = '';
+                if (versesToRender.length === 0) {
+                    emptyState.style.display = 'block';
+                } else {
+                    emptyState.style.display = 'none';
+                    versesToRender.forEach(verse => {
+                        const verseCard = document.createElement('div');
+                        verseCard.className = `verse-card ${verse.status}`;
+                        
+                        let imageHtml = verse.image ? `<img src="${verse.image}" class="verse-image-preview" alt="صورة الآية">` : '';
+                        
+                        verseCard.innerHTML = `
+                            <div class="verse-header">
+                                <div>
+                                    <div class="verse-title">${verse.name}</div>
+                                    <div class="verse-surah">${verse.surah} ${verse.numbers ? `(${verse.numbers})` : ''}</div>
+                                </div>
+                                <span class="verse-status ${verse.status === 'memorized' ? 'status-memorized' : 'status-pending'}">
+                                    ${verse.status === 'memorized' ? 'تم الحفظ' : 'قيد الحفظ'}
+                                </span>
+                            </div>
+                            <div class="verse-text">${verse.text}</div>
+                            ${imageHtml}
+                            <div class="verse-actions">
+                                <div class="action-btns">
+                                    <button class="action-btn edit-btn" data-id="${verse.id}" title="تعديل"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete-btn" data-id="${verse.id}" title="حذف"><i class="fas fa-trash"></i></button>
+                                    <button class="action-btn status-btn" data-id="${verse.id}" title="تغيير الحالة"><i class="fas ${verse.status === 'memorized' ? 'fa-undo' : 'fa-check'}"></i></button>
+                                </div>
+                            </div>
+                        `;
+                        verseList.appendChild(verseCard);
+                    });
+                    setupEventListeners();
+                }
+            }
+
+            function setupEventListeners() {
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => editVerse(parseInt(e.currentTarget.getAttribute('data-id'))));
+                });
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => deleteVerse(parseInt(e.currentTarget.getAttribute('data-id'))));
+                });
+                document.querySelectorAll('.status-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => toggleVerseStatus(parseInt(e.currentTarget.getAttribute('data-id'))));
+                });
+            }
+            
+            function updateStats() {
+                const total = verses.length;
+                const memorized = verses.filter(v => v.status === 'memorized').length;
+                const pending = total - memorized;
+                const completionRate = total > 0 ? Math.round((memorized / total) * 100) : 0;
+                
+                document.getElementById('totalVerses').textContent = total;
+                document.getElementById('memorizedVerses').textContent = memorized;
+                document.getElementById('pendingVerses').textContent = pending;
+                document.getElementById('completionRate').textContent = `${completionRate}%`;
+                
+                document.getElementById('memorizedProgress').style.width = `${(memorized / Math.max(total, 1)) * 100}%`;
+                document.getElementById('pendingProgress').style.width = `${(pending / Math.max(total, 1)) * 100}%`;
+                document.getElementById('completionProgress').style.width = `${completionRate}%`;
+            }
+            
+            function openAddVerseModal() {
+                isEditMode = false;
+                currentEditId = null;
+                document.getElementById('modalTitle').textContent = 'إضافة آية جديدة';
+                verseForm.reset();
+                currentBase64Image = '';
+                imagePreview.src = '';
+                imagePreviewContainer.style.display = 'none';
+                verseModal.style.display = 'flex';
+            }
+            
+            function editVerse(id) {
+                const verse = verses.find(v => v.id === id);
+                if (verse) {
+                    isEditMode = true;
+                    currentEditId = id;
+                    document.getElementById('modalTitle').textContent = 'تعديل آية';
+                    document.getElementById('verseText').value = verse.text;
+                    document.getElementById('verseName').value = verse.name;
+                    document.getElementById('surahName').value = verse.surah;
+                    document.getElementById('verseNumbers').value = verse.numbers || '';
+                    document.getElementById('verseStatus').value = verse.status;
+                    
+                    currentBase64Image = verse.image || '';
+                    if (currentBase64Image) {
+                        imagePreview.src = currentBase64Image;
+                        imagePreviewContainer.style.display = 'block';
+                    } else {
+                        imagePreview.src = '';
+                        imagePreviewContainer.style.display = 'none';
+                    }
+                    verseModal.style.display = 'flex';
+                }
+            }
+            
+            async function saveVerse(e) {
+                e.preventDefault();
+                const verseText = document.getElementById('verseText').value.trim();
+                const verseName = document.getElementById('verseName').value.trim();
+                const surahName = document.getElementById('surahName').value.trim();
+                const verseNumbers = document.getElementById('verseNumbers').value.trim();
+                const verseStatus = document.getElementById('verseStatus').value;
+                
+                if (!verseText || !verseName || !surahName) {
+                    showToast('الرجاء إدخال الحقول الأساسية', 'error');
+                    return;
+                }
+                
+                if (isEditMode) {
+                    const index = verses.findIndex(v => v.id === currentEditId);
+                    if (index !== -1) {
+                        verses[index] = {
+                            ...verses[index],
+                            text: verseText,
+                            name: verseName,
+                            surah: surahName,
+                            numbers: verseNumbers,
+                            status: verseStatus,
+                            image: currentBase64Image
+                        };
+                        showToast('تم تحديث الآية بنجاح', 'success');
+                    }
+                } else {
+                    const newId = verses.length > 0 ? Math.max(...verses.map(v => v.id)) + 1 : 1;
+                    verses.push({
+                        id: newId,
+                        text: verseText,
+                        name: verseName,
+                        surah: surahName,
+                        numbers: verseNumbers,
+                        status: verseStatus,
+                        image: currentBase64Image
+                    });
+                    showToast('تم إضافة الآية بنجاح', 'success');
+                }
+                
+                saveVersesToLocal();
+                renderVerses(verses);
+                verseModal.style.display = 'none';
+                if (currentUser) syncData();
+            }
+            
+            function deleteVerse(id) {
+                if (confirm('هل أنت متأكد من حذف هذه الآية؟')) {
+                    verses = verses.filter(v => v.id !== id);
+                    saveVersesToLocal();
+                    renderVerses(verses);
+                    showToast('تم حذف الآية بنجاح', 'success');
+                    if (currentUser) syncData();
+                }
+            }
+            
+            function toggleVerseStatus(id) {
+                const verse = verses.find(v => v.id === id);
+                if (verse) {
+                    verse.status = verse.status === 'memorized' ? 'pending' : 'memorized';
+                    saveVersesToLocal();
+                    renderVerses(verses);
+                    showToast('تم تغيير حالة الحفظ', 'success');
+                    if (currentUser) syncData();
+                }
+            }
+            
+            function searchVerses() {
+                const searchTerm = searchInput.value.toLowerCase();
+                if (searchTerm) {
+                    const filtered = verses.filter(verse => 
+                        verse.name.toLowerCase().includes(searchTerm) ||
+                        verse.text.toLowerCase().includes(searchTerm) ||
+                        verse.surah.toLowerCase().includes(searchTerm)
+                    );
+                    renderVerses(filtered);
+                } else {
+                    renderVerses(verses);
+                }
+            }
+            
+            function toggleTheme() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                document.getElementById('themeToggle').querySelector('i').className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+            
+            async function handleLogin(e) {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                try {
+                    const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                    currentUser = userCredential.user;
+                    authModal.style.display = 'none';
+                    updateAuthUI();
+                    showToast('تم تسجيل الدخول بنجاح', 'success');
+                } catch (error) {
+                    authMessage.textContent = 'خطأ في بيانات الدخول';
+                    authMessage.style.color = 'var(--danger-color)';
+                }
+            }
+
+            async function syncData() {
+                if (!currentUser) return;
+                try {
+                    await database.ref(`users/${currentUser.uid}/verses`).set(verses);
+                } catch (error) { console.error(error); }
+            }
+
+            auth.onAuthStateChanged((user) => {
+                currentUser = user;
+                updateAuthUI();
+                if (user) {
+                    database.ref(`users/${user.uid}/verses`).once('value').then(snapshot => {
+                        if (snapshot.val()) {
+                            verses = snapshot.val();
+                            saveVersesToLocal();
+                            renderVerses(verses);
+                        }
+                    });
+                }
+            });
+
+            function updateAuthUI() {
+                if (currentUser) {
+                    loginBtn.textContent = 'تسجيل الخروج';
+                    loginBtn.className = 'btn btn-danger';
+                    syncBtn.style.display = 'flex';
+                } else {
+                    loginBtn.textContent = 'تسجيل الدخول';
+                    loginBtn.className = 'btn btn-primary';
+                    syncBtn.style.display = 'none';
+                }
+            }
+
+            // Event Listeners العامة
+            addVerseBtn.addEventListener('click', openAddVerseModal);
+            addVerseFromEmptyBtn.addEventListener('click', openAddVerseModal);
+            closeModal.addEventListener('click', () => verseModal.style.display = 'none');
+            cancelBtn.addEventListener('click', () => verseModal.style.display = 'none');
+            verseForm.addEventListener('submit', saveVerse);
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            searchInput.addEventListener('input', searchVerses);
+            closeAuthModal.addEventListener('click', () => authModal.style.display = 'none');
+            cancelAuthBtn.addEventListener('click', () => authModal.style.display = 'none');
+            authForm.addEventListener('submit', handleLogin);
+            
+            loginBtn.addEventListener('click', () => {
+                if (currentUser) {
+                    auth.signOut();
+                } else {
+                    authModal.style.display = 'flex';
+                }
+            });
+
+            // التشغيل الأولي
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeToggle').querySelector('i').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            loadVerses();
+        });
+    </script>
+</body>
+</html>
